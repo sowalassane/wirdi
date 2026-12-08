@@ -105,21 +105,20 @@ function renderHome(){
   // Carte « C'est le moment » : la session du moment, avec sa progression
   {
     const k = suggest, n = doneCountK(k), tot = SESS[k].items.length, fin = n === tot;
-    const st = fin ? "Terminé · " + tot + " / " + tot : n ? "Continuer · " + n + " / " + tot : "Commencer · " + tot + " invocations";
+    const st = (fin ? "Terminé" : n ? "Continuer" : "Commencer") + " · " + n + " / " + tot;
     s += '<h2 class="sec">C’est le moment</h2>'
       + '<button class="now ' + k + (fin ? ' fin' : '') + '" data-k="' + k + '">'
-      + '<span class="k">' + ICO[k] + SESS[k].fr + '</span>'
+      + '<span class="k">' + ICO[k] + SESS[k].fr + '<span lang="ar">' + SESS[k].ar + '</span></span>'
       + '<span class="pring" style="--p:' + Math.round(100 * n / tot) + '" aria-hidden="true"><span>' + (fin ? '✓' : n) + '</span></span>'
-      + '<span class="ar" lang="ar">' + SESS[k].ar + '</span>'
       + '<span class="t">' + st + '</span>'
-      + '<span class="cta">' + (fin ? 'Relire' : n ? 'Reprendre la lecture' : 'Commencer') + CHEV + '</span></button>';
+      + '<span class="cta" aria-hidden="true">' + CHEV + '</span></button>';
   }
   // Tuiles : l'autre session, la Citadelle, le Coran, la prière
   const on = doneCountK(other), ot = SESS[other].items.length;
   const fv = hisnFav().length, ql = qLast(), np = nextPrayerInfo();
-  const tile = (cls, id, ico, b, sm, extra) => '<button class="tile ' + cls + '"' + id + '><span class="ic">' + ico + '</span><b>' + b + '</b><small>' + sm + '</small>' + (extra || '') + '</button>';
+  const tile = (cls, id, ico, b, sm, extra) => '<button class="tile ' + cls + '"' + id + '><span class="ic">' + ico + '</span><span class="tt"><b>' + b + '</b><small>' + sm + '</small></span>' + (extra || '') + '</button>';
   s += '<h2 class="sec">Mon wird</h2><div class="tiles">'
-    + tile(other, ' data-k="' + other + '"', ICO[other], other === "matin" ? "Matin" : "Soir", on === ot ? "Terminé aujourd’hui" : on ? on + " / " + ot + " invocations" : ot + " invocations", '<span class="tbar"><i style="width:' + Math.round(100 * on / ot) + '%"></i></span>')
+    + tile(other, ' data-k="' + other + '"', ICO[other], other === "matin" ? "Matin" : "Soir", on === ot ? "Terminé aujourd’hui" : on ? on + " / " + ot + " invocations" : ot + " invocations", '')
     + tile("hisn", ' id="bHisn"', ICO.hisn, "Citadelle", "133 chapitres" + (fv ? " · " + plural(fv, "favori") : ""))
     + tile("coran", ' id="bHomeQ"', ICO.coran, "Coran", ql && ql.s ? "Reprendre · " + esc(SURA_TR[ql.s - 1]) : "114 sourates")
     + tile("pray", ' id="bHomeP"', ICO.pray, np ? np.fr + " · " + np.t : "Prière", np ? (np.min < 60 ? "dans " + np.min + " min" : "dans " + Math.floor(np.min / 60) + " h " + String(np.min % 60).padStart(2, "0")) : "Horaires et qibla")
