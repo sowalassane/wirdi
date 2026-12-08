@@ -1,10 +1,10 @@
-const CACHE = 'wirdi-v51';
+const CACHE = 'wirdi-v52';
 // Textes du Coran, traduction et translittération : cache à part, conservé quand CACHE change de version
 const DATA = 'wirdi-data';
 // Pages du mushaf (images) : cache à part aussi, rempli page par page ou par le bouton « Télécharger »
 const MUSHAF = 'wirdi-mushaf';
 const DATA_FILES = ['/quran-uthmani.txt', '/fr.hamidullah.txt', '/en.transliteration.txt'];
-const ASSETS = ['./', './index.html', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-32.png', './maskable-512.png', './citadelle.json'];
+const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-32.png', './maskable-512.png', './citadelle.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
     // Audios : laissés au navigateur (requêtes partielles de lecture)
     if (url.pathname.includes('/audio/')) return;
     // Réseau d'abord pour la page (mises à jour), cache en secours hors-ligne
-    if (url.pathname.endsWith('/app.js')) {
+    if (url.pathname.endsWith('/app.js') || url.pathname.endsWith('/styles.css')) {
       e.respondWith(fetch(req, {cache: 'no-cache'}).then(r => { const c = r.clone(); caches.open(CACHE).then(ca => ca.put(req, c)); return r; }).catch(() => caches.match(req)));
       return;
     }
@@ -40,12 +40,5 @@ self.addEventListener('fetch', e => {
     }
     e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then(ca => ca.put(req, c)); } return res; })));
     return;
-  }
-  // Polices Google : cache puis mise à jour en arrière-plan
-  if (url.hostname.endsWith('googleapis.com') || url.hostname.endsWith('gstatic.com')) {
-    e.respondWith(caches.open(CACHE).then(c => c.match(req).then(hit => {
-      const net = fetch(req).then(r => { c.put(req, r.clone()); return r; }).catch(() => hit);
-      return hit || net;
-    })));
   }
 });

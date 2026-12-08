@@ -14,7 +14,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
 
-let prefs = Object.assign({tr:true, fr:true, scale:1, vib:true, snd:false, auto:false, rate:1, qmode:"page", reciter:"ar.alafasy"}, store.get("wirdi-prefs", {}));
+let prefs = Object.assign({theme:"auto", tr:true, fr:true, scale:1, vib:true, snd:false, auto:false, rate:1, qmode:"page", reciter:"ar.alafasy"}, store.get("wirdi-prefs", {}));
 const progs = {};
 function loadProg(k){
   let p = store.get("wirdi-p2-" + k, null);
@@ -47,7 +47,9 @@ function applyPrefs(){
   $("swVib").setAttribute("aria-checked", prefs.vib);
   $("swSnd").setAttribute("aria-checked", prefs.snd);
   $("swAuto").setAttribute("aria-checked", prefs.auto);
-  document.querySelectorAll("[data-rate]").forEach(b => b.classList.toggle("on", +b.dataset.rate === prefs.rate));
+  document.querySelectorAll("[data-rate]").forEach(b => { const on = +b.dataset.rate === prefs.rate; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  if (prefs.theme === "light" || prefs.theme === "dark") root.dataset.theme = prefs.theme; else root.removeAttribute("data-theme");
+  document.querySelectorAll("[data-theme-set]").forEach(b => { const on = b.dataset.themeSet === (prefs.theme || "auto"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
 }
 
 const PATTERN = "url('data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1"><path d="M32 6l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/><rect x="20" y="20" width="24" height="24" transform="rotate(45 32 32)"/></g></svg>') + "')";
@@ -73,35 +75,61 @@ const ART = {
   matin: '<svg class="art" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="gS" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFF6D8"/><stop offset=".55" stop-color="#FFE08A"/><stop offset="1" stop-color="#F7B955"/></radialGradient></defs><circle cx="120" cy="120" r="62" fill="#FFF3D6" opacity=".45"/><g stroke="#FFF6DE" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M120 30v16M58 58l11 11M182 58l-11 11M30 120h16M194 120h-16"/></g><circle cx="120" cy="120" r="40" fill="url(#gS)"/></svg>',
   soir: '<svg class="art" viewBox="0 0 200 200" aria-hidden="true"><circle cx="118" cy="96" r="54" fill="#8FA6E0" opacity=".1"/><path d="M132 44a52 52 0 1 0 36 88A44 44 0 0 1 132 44z" fill="#F3D38B"/><g fill="#FFF5DC"><circle cx="40" cy="40" r="2.2"/><circle cx="70" cy="22" r="1.5"/><circle cx="180" cy="36" r="2.4"/><circle cx="60" cy="96" r="1.6"/><circle cx="190" cy="150" r="1.8"/><circle cx="30" cy="140" r="1.4"/><path d="M178 88l2.6 6.2 6.4.6-4.9 4.2 1.5 6.3-5.6-3.4-5.6 3.4 1.5-6.3-4.9-4.2 6.4-.6z"/></g></svg>'
 };
+function nextPrayerInfo(){
+  try {
+    const loc = locGet(); if (!loc) return null;
+    const P = ptGet(), now = new Date(), [y, m, d] = locDateParts(loc, now), T = prayerTimes(y, m, d, loc, P);
+    for (const [k, , fr] of PRAYERS) if (k !== "sunrise" && T[k] > now) return {fr, t: fmtTime(T[k], loc), min: Math.round((T[k] - now) / 60000), city: loc.name};
+    const [y2, m2, d2] = locDateParts(loc, new Date(now.getTime() + 86400000)), f = prayerTimes(y2, m2, d2, loc, P).fajr;
+    return {fr: "Fajr", t: fmtTime(f, loc), min: Math.round((f - now) / 60000), city: loc.name};
+  } catch (e){ return null; }
+}
+const ICO = {
+  matin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  soir: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 3.5a9 9 0 1 0 5.6 14.6A7.6 7.6 0 0 1 15 3.5z"/></svg>',
+  hisn: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V9h3V6h3v3h4V6h3v3h3v12z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/></svg>',
+  coran: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.6 3.5 5v12.5c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5zM12 6.5V19"/></svg>',
+  pray: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg>'
+};
+const CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function renderHome(){
   const h = new Date().getHours();
-  const suggest = h < 14 ? "matin" : "soir";
+  const suggest = h < 14 ? "matin" : "soir", other = suggest === "matin" ? "soir" : "matin";
   const hj = hijri(), gd = greg();
-  let s = '<div class="home">';
   const stk = store.get("wirdi-streak", null), y0 = new Date(); y0.setDate(y0.getDate() - 1);
   const yst = y0.getFullYear() + "-" + String(y0.getMonth() + 1).padStart(2, "0") + "-" + String(y0.getDate()).padStart(2, "0");
   const stkOk = stk && (stk.last === today() || stk.last === yst) && stk.count > 1;
-  s += '<section class="hero"><p class="hero-ar" lang="ar">السَّلَامُ عَلَيْكُمْ</p><p class="hero-fr">As-salâmu \'alaykum</p>'
-     + '<p class="hero-tag">Wirdî, « ma récitation quotidienne » : les invocations du matin et du soir.</p>' + (stkOk ? '<p class="hero-streak">🔥 ' + stk.count + ' jours d’affilée</p>' : '') + '<p class="hero-date">' + esc(gd) + (hj ? ' <span class="dot">·</span> <span lang="ar" dir="rtl">' + esc(hj) + '</span>' : '') + '</p></section>';
-  for (const k of ["matin", "soir"]){
-    const n = doneCountK(k), tot = SESS[k].items.length, fin = n === tot;
-    const R = 19, CC = 2 * Math.PI * R;
-    const status = fin ? "Terminé" : (n ? "Continuer" : "Commencer");
-    s += '<button class="sess2 ' + k + (k === suggest ? ' now' : '') + '" data-k="' + k + '">' + ART[k]
-      + '<span class="s-top">' + (k === suggest && !fin ? '<span class="chip">' + (k === "matin" ? "C'est le moment" : "C'est le moment") + '</span>' : '<span></span>') + '</span>'
-      + '<span class="s-t"><span class="s-ar" lang="ar">' + SESS[k].ar + '</span><span class="s-fr">' + SESS[k].fr + '</span></span>'
-      + '<span class="s-bot"><span class="ringw"><svg viewBox="0 0 46 46" width="46" height="46"><circle cx="23" cy="23" r="' + R + '" fill="none" stroke-width="4" class="rb"/><circle cx="23" cy="23" r="' + R + '" fill="none" stroke-width="4" stroke-linecap="round" class="rf" style="stroke-dasharray:' + CC + ';stroke-dashoffset:' + (CC * (1 - n / tot)) + '"/></svg><span class="rn">' + (fin ? "✓" : n) + '</span></span>'
-      + '<span class="s-st"><b>' + status + '</b><small>' + n + ' / ' + tot + ' invocations</small></span>'
-      + '<span class="go"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></span></button>';
+  let s = '<div class="home">';
+  s += '<section class="hero" aria-labelledby="hHello"><p class="hero-ar" lang="ar">السَّلَامُ عَلَيْكُمْ</p><h1 class="hero-fr" id="hHello">As-salâmu ʿalaykum</h1>'
+     + '<p class="hero-date"><span class="chip">' + esc(gd) + '</span>' + (hj ? '<span class="chip" lang="ar">' + esc(hj) + '</span>' : '') + (stkOk ? '<span class="chip g">🔥 ' + stk.count + ' jours d’affilée</span>' : '') + '</p></section>';
+  // Carte « C'est le moment » : la session du moment, avec sa progression
+  {
+    const k = suggest, n = doneCountK(k), tot = SESS[k].items.length, fin = n === tot;
+    const st = fin ? "Terminé · " + tot + " / " + tot : n ? "Continuer · " + n + " / " + tot : "Commencer · " + tot + " invocations";
+    s += '<h2 class="sec">C’est le moment</h2>'
+      + '<button class="now ' + k + (fin ? ' fin' : '') + '" data-k="' + k + '">'
+      + '<span class="k">' + ICO[k] + SESS[k].fr + '</span>'
+      + '<span class="pring" style="--p:' + Math.round(100 * n / tot) + '" aria-hidden="true"><span>' + (fin ? '✓' : n) + '</span></span>'
+      + '<span class="ar" lang="ar">' + SESS[k].ar + '</span>'
+      + '<span class="t">' + st + '</span>'
+      + '<span class="cta">' + (fin ? 'Relire' : n ? 'Reprendre la lecture' : 'Commencer') + CHEV + '</span></button>';
   }
-  s += '<button class="sess2 hisn" id="bHisn"><svg class="art" viewBox="0 0 200 200" aria-hidden="true"><circle cx="118" cy="104" r="60" fill="#F2C462" opacity=".08"/><path d="M70 160V92h12v-14h12v14h12V78h12v14h12v-14h12v14h12v68z" fill="rgba(255,255,255,.08)" stroke="#F2C462" stroke-width="4" stroke-linejoin="round"/><path d="M108 160v-26a10 10 0 0 1 20 0v26" fill="#F2C462" opacity=".85"/><path d="M124 40a16 16 0 1 0 12 26 13 13 0 0 1-12-26z" fill="#F2C462"/></svg><span class="s-top"><span></span></span>'
-    + '<span class="s-t"><span class="s-ar" lang="ar">حِصْنُ الْمُسْلِمِ</span><span class="s-fr">La Citadelle du musulman</span></span>'
-    + '<span class="s-bot"><span class="s-st"><b>Toutes les invocations</b><small>133 chapitres · 283 invocations</small></span><span class="go"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></span></button>';
+  // Tuiles : l'autre session, la Citadelle, le Coran, la prière
+  const on = doneCountK(other), ot = SESS[other].items.length;
+  const fv = hisnFav().length, ql = qLast(), np = nextPrayerInfo();
+  const tile = (cls, id, ico, b, sm, extra) => '<button class="tile ' + cls + '"' + id + '><span class="ic">' + ico + '</span><b>' + b + '</b><small>' + sm + '</small>' + (extra || '') + '</button>';
+  s += '<h2 class="sec">Mon wird</h2><div class="tiles">'
+    + tile(other, ' data-k="' + other + '"', ICO[other], other === "matin" ? "Matin" : "Soir", on === ot ? "Terminé aujourd’hui" : on ? on + " / " + ot + " invocations" : ot + " invocations", '<span class="tbar"><i style="width:' + Math.round(100 * on / ot) + '%"></i></span>')
+    + tile("hisn", ' id="bHisn"', ICO.hisn, "Citadelle", "133 chapitres" + (fv ? " · " + plural(fv, "favori") : ""))
+    + tile("coran", ' id="bHomeQ"', ICO.coran, "Coran", ql && ql.s ? "Reprendre · " + esc(SURA_TR[ql.s - 1]) : "114 sourates")
+    + tile("pray", ' id="bHomeP"', ICO.pray, np ? np.fr + " · " + np.t : "Prière", np ? (np.min < 60 ? "dans " + np.min + " min" : "dans " + Math.floor(np.min / 60) + " h " + String(np.min % 60).padStart(2, "0")) : "Horaires et qibla")
+    + '</div>';
   s += '<p class="credit"><span lang="ar">وِرْدِي</span> · Wirdî<br><small>Conçu par <b>Alatec</b></small></p></div>';
   main.innerHTML = s;
-  main.querySelectorAll(".sess2[data-k]").forEach(b => b.onclick = () => openSession(b.dataset.k));
+  main.querySelectorAll("[data-k]").forEach(b => b.onclick = () => openSession(b.dataset.k));
   $("bHisn").onclick = () => openHisn();
-
+  $("bHomeQ").onclick = () => setTab("coran");
+  $("bHomeP").onclick = () => setTab("priere");
 }
 
 
@@ -1622,11 +1650,12 @@ function setMode(){
   app.classList.toggle("is-learn", cur === "learn");
   app.classList.toggle("is-pray", cur === "pray");
   app.classList.toggle("is-hisn", cur === "hisn");
+  app.classList.toggle("is-sess", !!(cur && SESS[cur]));
   const top = home || (cur === "coran" && qv.mode === "list") || (cur === "learn" && lv.mode === "home") || (cur === "pray" && pv.mode === "home");
   app.classList.toggle("show-tabs", top || (cur === "hisn" && hv.mode === "list"));
   app.classList.toggle("top-level", top);
   const tab = home ? "adhkar" : cur === "coran" ? "coran" : cur === "learn" ? "apprendre" : cur === "pray" ? "priere" : "adhkar";
-  document.querySelectorAll(".tabbar [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  document.querySelectorAll(".tabbar [data-tab]").forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (home) root.removeAttribute("data-session"); else root.setAttribute("data-session", cur);
   if (cur === "coran"){ $("sTitleA").textContent = "الْقُرْآنُ الْكَرِيمُ"; $("sTitleF").textContent = qv.mode === "read" ? SURA_TR[qv.s - 1] : qv.mode === "page" || qv.mode === "mushaf" ? "Page " + qv.p : qv.mode === "verse" ? SURA_TR[qv.s - 1] : "Le Coran"; }
   else if (cur === "pray"){ $("sTitleA").textContent = "مَوَاقِيتُ الصَّلَاةِ"; $("sTitleF").textContent = pv.mode === "qibla" ? "Direction de la qibla" : pv.mode === "settings" ? "Réglages des horaires" : pv.mode === "city" ? "Choisir une ville" : "Horaires de prière"; }
@@ -1872,9 +1901,22 @@ document.addEventListener("keydown", e => {
   else if (e.key === "Escape") goHome();
 });
 
-function openSheet(id){ closeSheets(); document.body.classList.add("open"); $(id).classList.add("show"); }
-function closeSheets(){ document.body.classList.remove("open"); document.querySelectorAll(".sheet").forEach(s => s.classList.remove("show")); }
-$("sheetBg").onclick = closeSheets;
+// Feuilles (Sommaire, Réglages) : <dialog> natif, focus retenu dans la feuille, Échap et toucher hors de la feuille pour fermer
+function openSheet(id){
+  closeSheets();
+  const d = $(id);
+  document.body.classList.add("open");
+  if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+  d.classList.add("show");
+}
+function closeSheets(){
+  document.body.classList.remove("open");
+  document.querySelectorAll(".sheet").forEach(d => { d.classList.remove("show"); if (d.open){ if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); } });
+}
+document.querySelectorAll(".sheet").forEach(d => {
+  d.addEventListener("cancel", e => { e.preventDefault(); closeSheets(); });
+  d.addEventListener("click", e => { if (e.target === d) closeSheets(); });
+});
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheets);
 
 $("bList").onclick = () => {
@@ -1913,6 +1955,7 @@ $("swTr").onclick = () => { prefs.tr = !prefs.tr; savePrefs(); applyPrefs(); };
 $("swFr").onclick = () => { prefs.fr = !prefs.fr; savePrefs(); applyPrefs(); };
 $("swVib").onclick = () => { prefs.vib = !prefs.vib; savePrefs(); applyPrefs(); syncHaptic(); if (prefs.vib) buzz(false); };
 $("swAuto").onclick = () => { prefs.auto = !prefs.auto; savePrefs(); applyPrefs(); };
+document.querySelectorAll("[data-theme-set]").forEach(b => b.onclick = () => { prefs.theme = b.dataset.themeSet; savePrefs(); applyPrefs(); });
 document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { prefs.rate = +b.dataset.rate; player.playbackRate = prefs.rate; savePrefs(); applyPrefs(); });
 $("swSnd").onclick = () => { prefs.snd = !prefs.snd; savePrefs(); applyPrefs(); if (prefs.snd) tick(false); };
 $("sMinus").onclick = () => { prefs.scale = Math.max(0.8, +(prefs.scale - 0.1).toFixed(2)); savePrefs(); applyPrefs(); };
