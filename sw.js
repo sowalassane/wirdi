@@ -1,10 +1,10 @@
-const CACHE = 'wirdi-v54';
+const CACHE = 'wirdi-v55';
 // Textes du Coran, traduction et translittération : cache à part, conservé quand CACHE change de version
 const DATA = 'wirdi-data';
 // Pages du mushaf (images) : cache à part aussi, rempli page par page ou par le bouton « Télécharger »
 const MUSHAF = 'wirdi-mushaf';
 const DATA_FILES = ['/quran-uthmani.txt', '/fr.hamidullah.txt', '/en.transliteration.txt'];
-const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-32.png', './maskable-512.png', './citadelle.json'];
+const ASSETS = ['./', './index.html', './styles.css', './js/app.js', './js/base.js', './js/donnees.js', './js/citadelle.js', './js/audio.js', './js/coran.js', './js/apprendre.js', './js/coran-pages.js', './js/priere.js', './adhkar.json', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-32.png', './maskable-512.png', './citadelle.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
     // Audios : laissés au navigateur (requêtes partielles de lecture)
     if (url.pathname.includes('/audio/')) return;
     // Réseau d'abord pour la page (mises à jour), cache en secours hors-ligne
-    if (url.pathname.endsWith('/app.js') || url.pathname.endsWith('/styles.css')) {
+    if (url.pathname.startsWith('/js/') || url.pathname.endsWith('/styles.css') || url.pathname.endsWith('/adhkar.json')) {
       e.respondWith(fetch(req, {cache: 'no-cache'}).then(r => { const c = r.clone(); caches.open(CACHE).then(ca => ca.put(req, c)); return r; }).catch(() => caches.match(req)));
       return;
     }
