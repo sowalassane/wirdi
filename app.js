@@ -141,12 +141,12 @@ function loadHisn(){
   if (!hisnP) hisnP = fetch("citadelle.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => (HISN = d)).catch(e => { hisnP = null; throw e; });
   return hisnP;
 }
-function openHisn(c){
+function openHisn(c){ nav(() => {
   clearTimeout(advTimer); autoChain = false; stopAudio(); save();
   cur = "hisn";
   if (c === undefined) hv.mode = "list"; else { hv.mode = "chap"; hv.c = c; store.set("wirdi-hisn-last", c); }
   render(); main.scrollTop = 0;
-}
+}); }
 function renderHisn(){
   if (!HISN){
     main.innerHTML = '<div class="qwrap"><p class="qmsg">Chargement de la Citadelle du musulman…</p></div>';
@@ -1663,6 +1663,15 @@ function setMode(){
   else if (!home){ $("sTitleA").textContent = SESS[cur].ar; $("sTitleF").textContent = SESS[cur].fr; }
 }
 
+// View Transitions : fondu entre deux écrans (iOS 18+, Chrome). Sans l'API ou avec « réduire les animations », changement immédiat.
+// L'API appelle la mise à jour après la capture de l'ancien écran : on ne l'utilise donc qu'autour des navigations complètes.
+let inNav = false;
+const VT_OK = typeof document.startViewTransition === "function";
+function nav(fn){
+  if (inNav || !VT_OK || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return fn();
+  document.startViewTransition(() => { inNav = true; try { fn(); } finally { inNav = false; } });
+}
+
 function render(){
   setMode();
   if (typeof qpUI === "function") setTimeout(qpUI, 0);
@@ -1775,13 +1784,13 @@ function go(i){
   save(); render();
   if (chain && idx < items().length && tracksOf(items()[idx]) && doneOf(idx) < items()[idx].n) startAudio();
 }
-function openSession(k){
+function openSession(k){ nav(() => {
   cur = k; loadProg(k);
   idx = Math.min(prog().idx || 0, items().length);
   if (idx >= items().length && doneCount() < items().length) idx = 0;
   render();
-}
-function goHome(){ clearTimeout(advTimer); autoChain = false; stopAudio(); save(); cur = null; render(); }
+}); }
+function goHome(){ nav(() => { clearTimeout(advTimer); autoChain = false; stopAudio(); save(); cur = null; render(); }); }
 
 $("counter").addEventListener("click", tap);
 // iOS : Safari n'accepte plus le clic simulé de iosHaptic() (le retour haptique exige un vrai toucher sur un interrupteur).
@@ -1852,14 +1861,16 @@ function syncHaptic(){ if (IOS_HAPTIC) document.querySelectorAll(".hapt").forEac
 syncHaptic();
 $("bNext").addEventListener("click", () => go(idx + 1));
 $("bPrev").addEventListener("click", () => go(idx - 1));
-function backAction(){
+function backAction(){ nav(backNow); }
+function backNow(){
   if (cur === "coran" && (qv.mode === "read" || qv.mode === "page" || qv.mode === "verse" || qv.mode === "mushaf")){ closeSignets(); lpReset(); stopAudio(); qv.mode = "list"; render(); main.scrollTop = 0; }
   else if (cur === "pray" && pv.mode !== "home"){ stopCompass(); openPray("home"); }
   else if (cur === "hisn" && hv.mode !== "list"){ hv.mode = "list"; render(); main.scrollTop = 0; }
   else if (cur === "learn" && lv.mode !== "home"){ const back = lv.mode === "letter" ? "alpha" : "home"; openLearn(back); }
   else goHome();
 }
-function setTab(t){
+function setTab(t){ nav(() => setTabNow(t)); }
+function setTabNow(t){
   clearTimeout(advTimer); autoChain = false; stopAudio(); lpReset(); closeSignets(); if (typeof stopCompass === "function") stopCompass();
   if (t === "adhkar"){ save(); cur = null; }
   else if (t === "coran"){ cur = "coran"; qv.mode = "list"; }
@@ -1972,6 +1983,17 @@ document.addEventListener("visibilitychange", () => {
 });
 
 applyPrefs();
+// Raccourcis de l'icône (manifest « shortcuts ») : ?ouvrir=matin|soir|citadelle|coran|priere
+{
+  const o = new URLSearchParams(location.search).get("ouvrir");
+  if (o){
+    history.replaceState(null, "", location.pathname);
+    if (o === "matin" || o === "soir"){ cur = o; loadProg(o); idx = Math.min(prog().idx || 0, items().length); if (idx >= items().length && doneCount() < items().length) idx = 0; }
+    else if (o === "citadelle"){ cur = "hisn"; hv.mode = "list"; }
+    else if (o === "coran"){ cur = "coran"; qv.mode = "list"; }
+    else if (o === "priere"){ cur = "pray"; pv.mode = "home"; }
+  }
+}
 render();
 setTimeout(() => { const sp = $("splash"); if (sp){ sp.classList.add("hide"); setTimeout(() => sp.remove(), 500); } }, 650);
 setTimeout(() => { loadQuran().then(() => { if (cur && SESS[cur] && idx < items().length && items()[idx].qs) render(); }).catch(() => {}); }, 400);

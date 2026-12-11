@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Wirdî · Invocations du matin et du soir",
   "short_name": "Wirdî",
   "description": "Les invocations (adhkâr) du matin et du soir : arabe vocalisé, translittération, traduction et compteur. Par Alatec.",
@@ -7,9 +8,24 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#F8F4EA",
   "theme_color": "#0F3D31",
+  "categories": [
+    "lifestyle",
+    "books",
+    "education"
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
   "icons": [
     {
       "src": "icon-192.png",
@@ -26,6 +42,86 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Invocations du matin",
+      "short_name": "Matin",
+      "url": "./?ouvrir=matin",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Invocations du soir",
+      "short_name": "Soir",
+      "url": "./?ouvrir=soir",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "La Citadelle du musulman",
+      "short_name": "Citadelle",
+      "url": "./?ouvrir=citadelle",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Le Coran",
+      "short_name": "Coran",
+      "url": "./?ouvrir=coran",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "captures/accueil.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Accueil : la session du moment et la prochaine prière"
+    },
+    {
+      "src": "captures/matin.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Invocations du matin avec compteur"
+    },
+    {
+      "src": "captures/citadelle.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "La Citadelle du musulman"
+    },
+    {
+      "src": "captures/coran.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Le Coran en mushaf de Médine"
     }
   ]
 }

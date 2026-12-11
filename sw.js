@@ -1,4 +1,4 @@
-const CACHE = 'wirdi-v53';
+const CACHE = 'wirdi-v54';
 // Textes du Coran, traduction et translittération : cache à part, conservé quand CACHE change de version
 const DATA = 'wirdi-data';
 // Pages du mushaf (images) : cache à part aussi, rempli page par page ou par le bouton « Télécharger »
@@ -11,6 +11,8 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
+  // Préchargement de navigation : la page est demandée au réseau pendant que le service worker démarre
+  if (self.registration.navigationPreload) e.waitUntil(self.registration.navigationPreload.enable().catch(() => {}));
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k.startsWith(CACHE.replace(/\d+$/, ''))).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
@@ -27,7 +29,7 @@ self.addEventListener('fetch', e => {
       return;
     }
     if (req.mode === 'navigate') {
-      e.respondWith(fetch(req, {cache: 'no-cache'}).then(r => { const c = r.clone(); caches.open(CACHE).then(ca => ca.put('./index.html', c)); return r; }).catch(() => caches.match('./index.html')));
+      e.respondWith(Promise.resolve(e.preloadResponse).then(pre => pre || fetch(req, {cache: 'no-cache'})).then(r => { if (r.ok){ const c = r.clone(); caches.open(CACHE).then(ca => ca.put('./index.html', c)); } return r; }).catch(() => caches.match('./index.html')));
       return;
     }
     if (/\/mushaf\/\d{3}\.png$/.test(url.pathname)) {
