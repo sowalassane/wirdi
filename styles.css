@@ -860,3 +860,9 @@ dialog.sheet::backdrop{background:rgb(10 21 18/.45);-webkit-backdrop-filter:blur
 .credit{margin-top:16px}
 @media (max-height:700px){.sec{margin:10px 4px 5px}}
 @media (max-height:600px){.hero-fr,.home>h2.sec:first-of-type{display:none}.hero-date{margin-top:4px}.hero-date .chip:not(.g)+.chip{display:none}.now{margin-top:10px}}
+
+/* View Transitions entre écrans : fondu court, l'en-tête et la barre d'onglets restent en place */
+header{view-transition-name:entete}
+.tabbar{view-transition-name:onglets}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+@media (prefers-reduced-motion: reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
