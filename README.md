@@ -13,6 +13,15 @@ Application gratuite pour les invocations du matin et du soir, la lecture et l'�
 - Apprendre l'arabe : alphabet, voyelles, syllabes, vocabulaire, quiz et arabe courant
 - Fonctionne hors connexion, sans compte, sans publicité, sans collecte de données
 
+## Organisation du code
+Site statique sans étape de compilation (Cloudflare Pages). Le code est en modules ES natifs dans `js/`, chargés par `<script type="module" src="js/app.js">` avec `modulepreload` :
+- `js/app.js` : rendu des écrans, compteur, feuilles, raccourcis, démarrage
+- `js/base.js` : état (`cur`, `idx`, modifiés par `setCur`/`setIdx`), réglages, progression, accueil
+- `js/donnees.js` : charge `adhkar.json` (invocations du matin et du soir)
+- `js/citadelle.js`, `js/audio.js`, `js/coran.js`, `js/coran-pages.js` (pages, mushaf, versets, écoute), `js/apprendre.js`, `js/priere.js`
+
+Un module ne peut pas réaffecter une variable importée : passer par son setter (`setCur`, `setIdx`, `setAutoChain`, `setHapticTap`). Penser à incrémenter `CACHE` dans `sw.js` et à ajouter tout nouveau fichier à `ASSETS`.
+
 ## Sources
 - Texte, translittération et traduction du Coran : Tanzil (tanzil.net)
 - Pages du mushaf de Médine (dossier `mushaf/`) : Complexe du Roi Fahd pour l'impression du Saint Coran, images générées par quran.com-images et compressées par tarekeldeeb/madina_images
