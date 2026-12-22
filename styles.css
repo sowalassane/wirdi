@@ -156,7 +156,7 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%;margin:0}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);overscroll-behavior:none}
 body{background:var(--bg);color:var(--ink);font-family:var(--ui);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:12px}
@@ -177,7 +177,7 @@ header{padding:12px 16px 10px;display:flex;flex-direction:column;gap:10px;border
 .bar{flex:1;height:6px;border-radius:99px;background:var(--ring);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
 
-main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px 18px;display:flex;flex-direction:column;gap:16px;animation:in .25s ease}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -822,6 +822,7 @@ dialog.sheet::backdrop{background:rgb(10 21 18/.45);-webkit-backdrop-filter:blur
 :root[data-theme="dark"] .tile.hisn .ic{color:#6CC4A0}:root[data-theme="dark"] .tile.coran .ic{color:#C9B6EE}:root[data-theme="dark"] .tile.pray .ic{color:#F2C462}:root[data-theme="dark"] .tile.matin .ic{color:#F0A860}:root[data-theme="dark"] .tile.soir .ic{color:#AFC0F0}
 :root[data-theme="dark"] .tr{color:#BFE3D2}
 :root[data-theme="dark"] .btn{background:var(--gold-2);color:#0F3D31}
+:root[data-theme="dark"] .btn.ghost{background:transparent}
 @media (prefers-color-scheme:dark){
 :root:not([data-theme="light"]) .brand-name,:root:not([data-theme="light"]) .tabbar button.on,:root:not([data-theme="light"]) .btn.ghost{color:var(--gold-2)}
 :root:not([data-theme="light"]) .now.matin{--acc:#F0A860}:root:not([data-theme="light"]) .now.soir{--acc:#AFC0F0}
@@ -830,6 +831,7 @@ dialog.sheet::backdrop{background:rgb(10 21 18/.45);-webkit-backdrop-filter:blur
 :root:not([data-theme="light"]) .tile.hisn .ic{color:#6CC4A0}:root:not([data-theme="light"]) .tile.coran .ic{color:#C9B6EE}:root:not([data-theme="light"]) .tile.pray .ic{color:#F2C462}:root:not([data-theme="light"]) .tile.matin .ic{color:#F0A860}:root:not([data-theme="light"]) .tile.soir .ic{color:#AFC0F0}
 :root:not([data-theme="light"]) .tr{color:#BFE3D2}
 :root:not([data-theme="light"]) .btn{background:var(--gold-2);color:#0F3D31}
+:root:not([data-theme="light"]) .btn.ghost{background:transparent}
 }
 
 /* Animations réduites : tout est coupé si le système le demande */
