@@ -271,7 +271,7 @@ footer{padding:10px 16px 14px;border-top:1px solid var(--line);display:flex;alig
 .is-home footer,.is-home .hint,.is-home .prog,.is-home #bList,.is-home #bBack{display:none}
 .not-home .brand-home{display:none !important}
 .sess-title{display:flex;flex-direction:column;line-height:1.15;min-width:0}
-.sess-title .a{font-family:var(--ar);font-weight:700;font-size:23px;line-height:1.35;color:var(--green)}
+.sess-title .a{font-family:var(--ar);font-weight:700;font-size:23px;line-height:1.7;color:var(--green)}
 .sess-title .f{font-family:var(--lat);font-style:italic;font-size:14px;color:var(--gold)}
 .is-home .sess-title{display:none}
 
@@ -540,7 +540,7 @@ footer{padding:10px 16px 14px;border-top:1px solid var(--line);display:flex;alig
 .show-tabs .qbar.show{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
 
 .title{font-size:calc(25px*var(--scale))}
-.sess-title .f{margin-top:-2px}
+.sess-title .f{margin-top:0}
 
 /* --- améliorations visuelles --- */
 #splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(170deg,#1B2A52 0%,#1D5C4A 70%,#143F33 100%);color:#F7F1E3;transition:opacity .45s}
