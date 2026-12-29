@@ -1,5 +1,5 @@
 // Wirdî · Coran : texte, liste des sourates, lecture
-import { $, an, cur, esc, main, prefs, setCur, store } from "./base.js";
+import { $, an, cur, esc, main, prefs, savePrefs, setCur, store } from "./base.js";
 import { stopAudio } from "./audio.js";
 import { META, loadMeta, openMushaf, openPage, openVerse, pageCount, pageOf, renderMushaf, renderPage, renderVerse } from "./coran-pages.js";
 import { render } from "./app.js";
@@ -26,6 +26,61 @@ export function loadQuran(){
     Q = S; return Q;
   }).catch(e => { qErr = true; qLoading = null; throw e; });
   return qLoading;
+}
+// ---------- Tajwid : règles colorées (données cpfair/quran-tajweed, CC BY 4.0, alignées sur quran-uthmani.txt) ----------
+// tajwid.json : {rules: [...], v: [[règle, début, longueur, ...] par verset dans l’ordre du Coran]}
+export const TJ_CLS = ["hw", "ls", "sl", "m2", "m246", "mut", "mun", "m6", "qq", "gh", "ikh", "iks", "iqb", "idg", "idn", "ids", "idj", "idq"];
+export const TJ_LEG = [["m6", "Madd lâzim : 6 temps"], ["mut", "Madd muttasil : 4 ou 5 temps"], ["mun", "Madd munfasil ou ‘ârid : 2, 4 ou 6 temps"], ["m2", "Madd naturel : 2 temps"], ["gh", "Ghunna : ikhfâ’, iqlâb, idghâm avec ghunna (2 temps)"], ["qq", "Qalqala (rebond)"], ["hw", "Non prononcé : hamzat al-wasl, lâm shamsiyya, idghâm sans ghunna…"]];
+export let TJ = null, tjLoading = null, TJG = null;
+export function loadTajwid(){
+  if (TJ) return Promise.resolve(TJ);
+  if (tjLoading) return tjLoading;
+  tjLoading = fetch("tajwid.json").then(r => { if (!r.ok) throw new Error("absent"); return r.json(); }).then(d => {
+    if (!d || !d.v || d.v.length < 6236) throw new Error("format");
+    TJ = d.v; return TJ;
+  }).catch(e => { tjLoading = null; throw e; });
+  return tjLoading;
+}
+export const tjOn = () => prefs.tajwid !== false;
+// Texte arabe d’un verset (ou d’une partie, de from à to) en HTML, colorié selon le tajwid si activé et chargé
+export function arHtml(s, a, from, to){
+  const full = Q[s][a - 1]; from = from || 0; to = to == null ? full.length : to;
+  const txt = full.slice(from, to);
+  if (!tjOn() || !TJ) return esc(txt);
+  if (!TJG){ TJG = [0, 0]; for (let k = 1; k <= 114; k++) TJG[k + 1] = TJG[k] + Q[k].length; }
+  const A = TJ[TJG[s] + a - 1]; if (!A || !A.length) return esc(txt);
+  const cls = new Array(txt.length).fill(-1);
+  for (let k = 0; k < A.length; k += 3){
+    const st = Math.max(A[k + 1], from), en = Math.min(A[k + 1] + A[k + 2], to);
+    for (let i = st; i < en; i++) cls[i - from] = A[k];
+  }
+  let h = "", i = 0;
+  while (i < txt.length){
+    let j = i + 1; while (j < txt.length && cls[j] === cls[i]) j++;
+    const part = esc(txt.slice(i, j));
+    h += cls[i] < 0 ? part : '<span class="tj-' + TJ_CLS[cls[i]] + '">' + part + '</span>';
+    i = j;
+  }
+  return h;
+}
+// Basmala en tête de sourate : [html de la basmala, début du reste du verset] (ou null)
+export function basmSplit(s, a){
+  if (a !== 1 || s === 1 || s === 9) return null;
+  const m = Q[s][0].match(BASM_RE); if (!m) return null;
+  // La basmala n’a pas d’annotations en tête de sourate : on reprend celles du verset 1:1, identique
+  return [Q[1][0] === m[1] ? arHtml(1, 1) : arHtml(s, 1, 0, m[1].length), m[0].length];
+}
+// Barre Tajwid : interrupteur + légende repliable
+export function tjBar(){
+  const on = tjOn();
+  return '<div class="tjbar"><button class="tjtog' + (on ? ' on' : '') + '" id="tjTog" aria-pressed="' + on + '"><span class="tjdot" aria-hidden="true"></span>Tajwid en couleurs</button>'
+    + (on ? '<details class="tjleg"><summary>Légende</summary><ul>' + TJ_LEG.map(([c, l]) => '<li><span class="tjsw tj-' + c + '">●</span>' + esc(l) + '</li>').join("") + '</ul><p class="tjsrc">Règles : projet quran-tajweed (cpfair, CC BY 4.0) d’après les mushafs tajwid Dar al-Maarifah.</p></details>' : '')
+    + '</div>';
+}
+export function bindTjBar(rerender){
+  const b = $("tjTog"); if (!b) return;
+  b.onclick = () => { prefs.tajwid = !tjOn(); savePrefs(); const y = main.scrollTop; rerender(); main.scrollTop = y; };
+  if (tjOn() && !TJ) loadTajwid().then(() => { if (cur === "coran"){ const y = main.scrollTop; rerender(); main.scrollTop = y; } }).catch(() => {});
 }
 export const BASM_RE = /^(بِسْمِ\s+\S+\s+\S+\s+\S+)\s+/;
 export function juzOf(s, a){ let j = 1; JUZ.forEach((x, i) => { if (s > x[0] || (s === x[0] && a >= x[1])) j = i + 1; }); return j; }
@@ -106,14 +161,11 @@ export function renderSura(){
   let h = '<div class="qread"><div class="sura-head"><span class="sh-ar" lang="ar">سُورَةُ ' + SURA_AR[s - 1] + '</span><span class="sh-fr">' + s + '. ' + esc(SURA_TR[s - 1]) + ' · ' + V.length + ' versets · juz’ ' + juzOf(s, 1) + (META ? ' · page ' + pageOf(s, 1) : '') + '</span></div>';
   let body = "";
   V.forEach((t, i) => {
-    let txt = t;
-    if (i === 0 && s !== 1 && s !== 9){
-      const m = txt.match(BASM_RE);
-      if (m){ h += '<p class="basmala" lang="ar">' + esc(m[1]) + '</p>'; txt = txt.slice(m[0].length); }
-    }
+    let from = 0;
+    if (i === 0){ const B = basmSplit(s, 1); if (B){ h += '<p class="basmala" lang="ar">' + B[0] + '</p>'; from = B[1]; } }
     if (META && i > 0){ const pg = META.Page.findIndex((x, k) => k > 0 && x && x[0] === s && x[1] === i + 1); if (pg > 0) body += '</div><div class="pg-sep"><span>page ' + pg + '</span></div><div class="mushaf" lang="ar" dir="rtl">'; }
     const isMark = mark && mark.s === s && mark.a === i + 1;
-    body += '<span class="aya' + (isMark ? " marked" : "") + '" data-a="' + (i + 1) + '">' + esc(txt) + ' <span class="an">﴿' + an(i + 1) + '﴾</span></span> ';
+    body += '<span class="aya' + (isMark ? " marked" : "") + '" data-a="' + (i + 1) + '">' + arHtml(s, i + 1, from) + ' <span class="an">﴿' + an(i + 1) + '﴾</span></span> ';
   });
   if (s === 9) h += '<p class="qnote">Cette sourate ne commence pas par la basmala.</p>';
   h += '<div class="mushaf" lang="ar" dir="rtl">' + body + '</div>';
