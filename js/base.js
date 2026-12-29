@@ -97,6 +97,25 @@ export const ICO = {
   pray: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg>'
 };
 export const CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+// Ciel du bandeau d'accueil : suit le moment de la journée (horaires de prière si une ville est choisie, sinon l'heure)
+export function skyNow(){
+  const now = new Date();
+  let H = now.getHours() + now.getMinutes() / 60;
+  let fj = 6, sr = 7.5, as = 15.5, mg = 18, is = 19.5;
+  try {
+    const loc = locGet();
+    if (loc){
+      const [y, m, d] = locDateParts(loc, now), T = prayerTimes(y, m, d, loc, ptGet());
+      const hh = t => { const p = fmtTime(t, loc).split(":"); return +p[0] + +p[1] / 60; };
+      H = hh(now);
+      fj = hh(T.fajr); sr = hh(T.sunrise); as = hh(T.asr); mg = hh(T.maghrib); is = hh(T.isha);
+    }
+  } catch (e){}
+  const ph = H < fj || H >= is ? "nuit" : H < sr + 1 ? "aube" : H < as ? "jour" : H < mg ? "couchant" : "crepuscule";
+  // Position de l'astre sur l'arc (0 = gauche, 1 = droite)
+  const x = H >= fj && H < sr ? 0 : H >= sr && H < mg ? (H - sr) / (mg - sr) : ((H >= mg ? H - mg : H + 24 - mg) / (fj + 24 - mg));
+  return {ph, x: Math.max(0, Math.min(1, x))};
+}
 export function renderHome(){
   const h = new Date().getHours();
   const suggest = h < 14 ? "matin" : "soir", other = suggest === "matin" ? "soir" : "matin";
@@ -105,8 +124,13 @@ export function renderHome(){
   const yst = y0.getFullYear() + "-" + String(y0.getMonth() + 1).padStart(2, "0") + "-" + String(y0.getDate()).padStart(2, "0");
   const stkOk = stk && (stk.last === today() || stk.last === yst) && stk.count > 1;
   let s = '<div class="home">';
-  s += '<section class="hero" aria-labelledby="hHello"><p class="hero-ar" lang="ar">السَّلَامُ عَلَيْكُمْ</p><h1 class="hero-fr" id="hHello">As-salâmu ʿalaykum</h1>'
-     + '<p class="hero-date"><span class="chip">' + esc(gd) + '</span>' + (hj ? '<span class="chip" lang="ar">' + esc(hj) + '</span>' : '') + (stkOk ? '<span class="chip g">🔥 ' + stk.count + ' jours d’affilée</span>' : '') + '</p></section>';
+  const sky = skyNow(), np0 = nextPrayerInfo(), night = sky.ph === "nuit" || sky.ph === "crepuscule";
+  s += '<section class="hero sky-' + sky.ph + '" style="--x:' + sky.x.toFixed(3) + '" aria-labelledby="hHello">'
+     + '<span class="sky-arc" aria-hidden="true"></span>' + (night ? '<span class="stars" aria-hidden="true"></span>' : '')
+     + '<span class="orb' + (night ? ' moon' : '') + '" aria-hidden="true"></span>'
+     + '<h1 class="hero-fr" id="hHello">As-salâmu ʿalaykum</h1><p class="hero-ar" lang="ar">السَّلَامُ عَلَيْكُمْ</p>'
+     + '<p class="hero-date"><span class="chip">' + esc(gd) + '</span>' + (hj ? '<span class="chip" lang="ar">' + esc(hj) + '</span>' : '') + '</p>'
+     + '<p class="hero-date">' + (np0 ? '<span class="chip np">' + esc(np0.fr) + ' à ' + esc(np0.t) + '</span>' : '') + (stkOk ? '<span class="chip g">🔥 ' + stk.count + ' jours d’affilée</span>' : '') + '</p></section>';
   // Carte « C'est le moment » : la session du moment, avec sa progression
   {
     const k = suggest, n = doneCountK(k), tot = SESS[k].items.length, fin = n === tot;
