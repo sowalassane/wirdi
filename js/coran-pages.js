@@ -96,7 +96,7 @@ export function renderPage(){
 
 // ---------- Mushaf : pages imprimées de Médine (images dans /mushaf, cache 'wirdi-mushaf') ----------
 export const MP = 604, MCACHE = "wirdi-mushaf";
-// Deux jeux de pages : noir (mushaf/) et tajwid en couleurs (mushaf-tajwid/, polices QPC V4 tajwid du Complexe du Roi Fahd)
+// Deux jeux de pages : noir (mushaf/) et tajwid en couleurs (mushaf-tj/, polices QPC V4 tajwid du Complexe du Roi Fahd)
 export const mTj = () => !!prefs.mtj;
 export const mDir = () => mTj() ? "mushaf-tj/" : "mushaf/";
 export const mImg = p => mDir() + String(p).padStart(3, "0") + ".png";
