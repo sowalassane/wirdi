@@ -1,7 +1,7 @@
 // Wirdî · Coran : pages, mushaf, versets, écoute
 import { $, an, app, cur, esc, main, prefs, savePrefs, store } from "./base.js";
 import { player, stopAudio } from "./audio.js";
-import { BASM_RE, JUZ, Q, SURA_AR, SURA_TR, juzOf, openSura, qLast, qMark, qToast, qv } from "./coran.js";
+import { BASM_RE, JUZ, Q, arHtml, basmSplit, bindTjBar, tjBar, SURA_AR, SURA_TR, juzOf, openSura, qLast, qMark, qToast, qv } from "./coran.js";
 import { lpReset } from "./apprendre.js";
 import { render } from "./app.js";
 
@@ -63,25 +63,25 @@ export function renderPagesTab(box){
 export function renderPage(){
   if (!META){ loadMeta().then(render).catch(() => { qv.mode = "list"; render(); }); main.innerHTML = '<div class="qwrap"><p class="qmsg">Chargement…</p></div>'; return; }
   const p = qv.p, N = pageCount(), R = pageRange(p), mark = qMark();
-  let h = modeBar() + '<div class="qread' + slideCls() + '">';
+  let h = modeBar() + tjBar() + '<div class="qread' + slideCls() + '">';
   h += '<div class="pg-top"><span>' + esc(SURA_TR[R[0][0] - 1]) + '</span><span>Juz’ ' + juzOf(R[0][0], R[0][1]) + '</span></div>';
   let body = "";
   const flush = () => { if (body){ h += '<div class="mushaf" lang="ar" dir="rtl">' + body + '</div>'; body = ""; } };
   R.forEach(([s, a]) => {
-    let txt = Q[s][a - 1];
+    let from = 0;
     if (a === 1){
       flush();
       h += '<div class="sura-head small"><span class="sh-ar" lang="ar">سُورَةُ ' + SURA_AR[s - 1] + '</span></div>';
-      if (s !== 1 && s !== 9){ const m = txt.match(BASM_RE); if (m){ h += '<p class="basmala" lang="ar">' + esc(m[1]) + '</p>'; txt = txt.slice(m[0].length); } }
+      const B = basmSplit(s, 1); if (B){ h += '<p class="basmala" lang="ar">' + B[0] + '</p>'; from = B[1]; }
     }
     const isMark = mark && mark.s === s && mark.a === a;
-    body += '<span class="aya' + (isMark ? " marked" : "") + '" data-s="' + s + '" data-a="' + a + '">' + esc(txt) + ' <span class="an">﴿' + an(a) + '﴾</span></span> ';
+    body += '<span class="aya' + (isMark ? " marked" : "") + '" data-s="' + s + '" data-a="' + a + '">' + arHtml(s, a, from) + ' <span class="an">﴿' + an(a) + '﴾</span></span> ';
   });
   flush();
   h += '<div class="pg-num">' + an(p) + '</div>';
   h += '<p class="qcredit">Texte et découpage : Tanzil (mushaf de Médine) · tanzil.net<br>Glissez vers la droite (ou vers le haut en bas de page) pour la page suivante, vers la gauche (ou vers le bas en haut de page) pour revenir. Touchez un verset pour le marque-page.</p></div>';
   main.innerHTML = h;
-  bindModeBar();
+  bindModeBar(); bindTjBar(renderPage);
   main.querySelectorAll(".aya").forEach(el => el.onclick = () => {
     const s = +el.dataset.s, a = +el.dataset.a;
     store.set("wirdi-quran-mark", {s, a});
@@ -124,7 +124,7 @@ export function renderMushaf(){
   const p = qv.p, R = pageRange(p), s0 = R[0][0], mark = qMark();
   const marked = mark && mark.p === p;
   let h = modeBar() + '<div class="qread' + slideCls() + '">';
-  h += '<div class="mtools"><button class="btn ghost" id="mMark">' + (marked ? '🔖 Page marquée' : '🔖 Marquer') + '</button><button class="btn" id="mSig">📑 Signets</button></div>';
+  h += '<div class="mtools"><button class="btn ghost" id="mMark">' + (marked ? '🔖 Page marquée' : '🔖 Marquer') + '</button><button class="btn ghost" id="mTj" title="Voir cette page en texte avec les règles de tajwid en couleurs">🎨 Tajwid</button><button class="btn" id="mSig">📑 Signets</button></div>';
   h += '<div class="mhead"><span lang="ar">سُورَةُ ' + SURA_AR[s0 - 1] + '</span><span lang="ar">الجزء ' + an(juzOf(s0, R[0][1])) + '</span></div>';
   h += '<figure class="mpage"><img id="mImg" src="' + mImg(p) + '" alt="Page ' + p + ' du Coran" width="1024" height="1656"><p class="qmsg" id="mErr" hidden>Cette page n’est pas encore enregistrée sur l’appareil.<br>Connectez-vous, ou téléchargez le mushaf depuis <b>📑 Signets</b>.</p><figcaption class="mnum"><span class="pg-num">' + an(p) + '</span><small>Page ' + p + ' / ' + MP + '</small></figcaption></figure>';
   h += '<p class="qcredit">Mushaf de Médine (Hafs), pages du Complexe du Roi Fahd · images quran.com<br>Glissez vers la droite (ou vers le haut en bas de page) pour la page suivante, vers la gauche (ou vers le bas en haut de page) pour revenir.</p></div>';
@@ -133,6 +133,8 @@ export function renderMushaf(){
   const img = $("mImg");
   img.onerror = () => { img.hidden = true; $("mErr").hidden = false; };
   $("mSig").onclick = openSignets;
+  // Tajwid : les pages imprimées sont des images ; on ouvre la même page en texte colorié
+  $("mTj").onclick = () => { prefs.qmode = "page"; prefs.tajwid = true; savePrefs(); openPage(p); };
   $("mMark").onclick = () => {
     store.set("wirdi-quran-mark", {s: R[0][0], a: R[0][1], p});
     $("mMark").textContent = "🔖 Page marquée";
@@ -281,22 +283,22 @@ export function renderVerse(){
   if (needFr || needTl){
     Promise.allSettled([needFr ? loadTrans("fr") : 0, needTl ? loadTrans("tl") : 0]).then(() => { if (cur === "coran" && qv.mode === "verse" && qv.s === s){ const y = main.scrollTop; renderVerse(); main.scrollTop = y; } });
   }
-  let h = modeBar() + '<div class="qread"><div class="sura-head"><span class="sh-ar" lang="ar">سُورَةُ ' + SURA_AR[s - 1] + '</span><span class="sh-fr">' + s + '. ' + esc(SURA_TR[s - 1]) + ' · ' + V.length + ' versets' + (META ? ' · page ' + pageOf(s, 1) : '') + '</span></div>';
+  let h = modeBar() + tjBar() + '<div class="qread"><div class="sura-head"><span class="sh-ar" lang="ar">سُورَةُ ' + SURA_AR[s - 1] + '</span><span class="sh-fr">' + s + '. ' + esc(SURA_TR[s - 1]) + ' · ' + V.length + ' versets' + (META ? ' · page ' + pageOf(s, 1) : '') + '</span></div>';
   const missFr = prefs.fr && TRANS.fr.err, missTl = prefs.tr && TRANS.tl.err;
   if (missFr || missTl) h += '<p class="qnote">' + (missFr ? "La traduction française" : "La translittération") + (missFr && missTl ? " et la translittération n’ont pas pu être chargées." : " n’a pas pu être chargée.") + ' Vérifiez votre connexion. <button class="btn ghost qretry">Réessayer</button></p>';
   V.forEach((t, i) => {
-    let txt = t;
-    if (i === 0 && s !== 1 && s !== 9){ const m = txt.match(BASM_RE); if (m){ h += '<p class="basmala" lang="ar">' + esc(m[1]) + '</p>'; txt = txt.slice(m[0].length); } }
+    let from = 0;
+    if (i === 0){ const B = basmSplit(s, 1); if (B){ h += '<p class="basmala" lang="ar">' + B[0] + '</p>'; from = B[1]; } }
     const a = i + 1, isMark = mark && mark.s === s && mark.a === a;
     h += '<div class="vcard' + (isMark ? " marked" : "") + (QS.on && QS.s === s && QS.a === a ? " playing-aya" : "") + '" data-s="' + s + '" data-a="' + a + '"><div class="vc-tools"><button class="vbtn vplay" data-g="' + gAyah(s, a) + '" aria-label="Écouter le verset ' + a + '">▶</button><button class="vbtn vmark" data-a="' + a + '" aria-label="Marque-page">🔖</button></div>'
-      + '<p class="vc-ar" lang="ar">' + esc(txt) + ' <span class="vnum">' + a + '</span></p>'
+      + '<p class="vc-ar" lang="ar">' + arHtml(s, a, from) + ' <span class="vnum">' + a + '</span></p>'
       + (prefs.tr && TL && TL[s][i] ? '<p class="vc-tl">' + cleanTL(TL[s][i]) + '</p>' : '')
       + (prefs.fr && FR && FR[s][i] ? '<p class="vc-fr">' + esc(FR[s][i]) + '</p>' : '')
       + '</div>';
   });
   h += '<p class="qcredit">Texte, translittération et traduction (Muhammad Hamidullah) : Tanzil · tanzil.net<br>Récitation : ' + esc(recName()) + ' (' + recSrc() + ')</p></div>';
   main.innerHTML = h;
-  bindModeBar();
+  bindModeBar(); bindTjBar(renderVerse);
   main.querySelectorAll(".qretry").forEach(b => b.onclick = retryTrans);
   main.querySelectorAll(".vplay").forEach(b => b.onclick = () => { const a = +b.closest(".vcard").dataset.a; if (QS.on && QS.s === s && QS.a === a){ qpToggle(); } else qpStart(s, a); });
   main.querySelectorAll(".vmark").forEach(b => b.onclick = () => {
