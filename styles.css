@@ -884,3 +884,9 @@ header{view-transition-name:entete}
 .tjleg li{display:flex;gap:8px;align-items:baseline;color:var(--ink)}
 .tjsw{font-size:15px;line-height:1}
 .tjsrc{margin:6px 2px 0;font-size:11.5px}
+
+/* Mushaf tajwid : pages en couleurs (mushaf-tajwid/) */
+.mtools .btn.on{border-color:var(--gold);color:var(--ink);background:var(--virtue-bg)}
+.mpage.tj img,.mpage.tj .qmsg{aspect-ratio:var(--ar)}
+:root[data-theme="dark"] .mpage.tj img{filter:invert(.93) hue-rotate(180deg) saturate(1.3)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mpage.tj img{filter:invert(.93) hue-rotate(180deg) saturate(1.3)}}
