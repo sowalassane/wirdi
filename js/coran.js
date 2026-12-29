@@ -29,8 +29,13 @@ export function loadQuran(){
 }
 // ---------- Tajwid : règles colorées (données cpfair/quran-tajweed, CC BY 4.0, alignées sur quran-uthmani.txt) ----------
 // tajwid.json : {rules: [...], v: [[règle, début, longueur, ...] par verset dans l’ordre du Coran]}
-export const TJ_CLS = ["hw", "ls", "sl", "m2", "m246", "mut", "mun", "m6", "qq", "gh", "ikh", "iks", "iqb", "idg", "idn", "ids", "idj", "idq"];
-export const TJ_LEG = [["m6", "Madd lâzim : 6 temps"], ["mut", "Madd muttasil : 4 ou 5 temps"], ["mun", "Madd munfasil ou ‘ârid : 2, 4 ou 6 temps"], ["m2", "Madd naturel : 2 temps"], ["gh", "Ghunna : ikhfâ’, iqlâb, idghâm avec ghunna (2 temps)"], ["qq", "Qalqala (rebond)"], ["hw", "Non prononcé : hamzat al-wasl, lâm shamsiyya, idghâm sans ghunna…"]];
+// Couleurs alignées sur le mushaf tajwid (polices QPC V4) : classe CSS par règle
+// Règles (ordre de tajwid.json) : hamzat_wasl, lam_shamsiyyah, silent, madd_2, madd_246, madd_muttasil, madd_munfasil, madd_6, qalqalah,
+// ghunnah, ikhfa, ikhfa_shafawi, iqlab, idghaam_ghunnah, idghaam_no_ghunnah, idghaam_shafawi, idghaam_mutajanisayn, idghaam_mutaqaribayn
+// [classe, cible] : cible "b" = lettres de base couvertes, "1" = 1re lettre (noûn, tanwîn, mîm), "2" = dernière lettre (celle qui reçoit l’idghâm)
+const TJ_RULE = [["hw", "b"], ["sl", "b"], ["sl", "b"], ["m2", "b"], ["m246", "b"], ["m45", "b"], ["m45", "b"], ["m6", "b"], ["qq", "b"],
+  ["gh", "b"], ["gh", "1"], ["gh", "1"], ["gh", "1"], ["sl", "1", "gh", "2"], ["sl", "1"], ["gh", "2"], ["sl", "1"], ["sl", "1"]];
+export const TJ_LEG = [["m6", "Madd lâzim : 6 temps"], ["m45", "Madd muttasil ou munfasil : 4 ou 5 temps"], ["m246", "Madd ‘ârid ou lîn : 2, 4 ou 6 temps"], ["m2", "Madd naturel : 2 temps"], ["gh", "Ghunna : ikhfâ’, iqlâb, idghâm avec ghunna (2 temps)"], ["qq", "Qalqala (rebond)"], ["tf", "Lettres emphatiques (tafkhîm)"], ["sl", "Non prononcé : lâm shamsiyya, lettre muette, idghâm"], ["hw", "Hamzat al-wasl"]];
 export let TJ = null, tjLoading = null, TJG = null;
 export function loadTajwid(){
   if (TJ) return Promise.resolve(TJ);
@@ -41,6 +46,54 @@ export function loadTajwid(){
   }).catch(e => { tjLoading = null; throw e; });
   return tjLoading;
 }
+// Signes qui se posent sur une lettre (harakât, shadda, sukûn, petites lettres, alif suscrit…)
+const isMark = c => /[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]/.test(c);
+const HEAVY = "خصضغطقظ";
+// Grappes : une lettre de base et ses signes. Safari colore les signes comme leur lettre, donc on colore des lettres entières
+function clusters(t){
+  const C = []; let i = 0;
+  while (i < t.length){ let j = i + 1; while (j < t.length && isMark(t[j])) j++; C.push([i, j]); i = j; }
+  return C;
+}
+const vowelOf = m => /[\u064E\u064B\u064F\u064C]/.test(m) ? "h" : /[\u0650\u064D]/.test(m) ? "k" : /[\u0652\u06E1]/.test(m) ? "s" : "";
+// Classe de chaque grappe d’un verset entier (mise en cache)
+const TJC = new Map();
+function tjClasses(s, a){
+  const key = s * 1000 + a; if (TJC.has(key)) return TJC.get(key);
+  const t = Q[s][a - 1], C = clusters(t), cc = new Array(C.length).fill(null);
+  const at = i => { let lo = 0, hi = C.length - 1; while (lo < hi){ const m = (lo + hi + 1) >> 1; if (C[m][0] <= i) lo = m; else hi = m - 1; } return lo; };
+  const isLetter = k => t[C[k][0]] !== " " && !/[\u06D6-\u06DC]/.test(t[C[k][0]]);
+  const A = TJ[TJG[s] + a - 1] || [];
+  for (let k = 0; k < A.length; k += 3){
+    const R = TJ_RULE[A[k]], st = A[k + 1], en = st + A[k + 2];
+    const k0 = at(st); let k1 = at(en - 1); while (k1 > k0 && !isLetter(k1)) k1--;
+    for (let r = 0; r < R.length; r += 2){
+      const cl = R[r], tg = R[r + 1];
+      if (tg === "1"){ if (!cc[k0]) cc[k0] = cl; }
+      else if (tg === "2"){ if (k1 !== k0 && !cc[k1]) cc[k1] = cl; }
+      else {
+        let any = false;
+        for (let q = k0; q <= k1; q++) if (C[q][0] >= st && isLetter(q)){ any = true; if (!cc[q] || cl.startsWith("m")) cc[q] = cl; }
+        if (!any && !cc[k0]) cc[k0] = cl;
+      }
+    }
+  }
+  // Tafkhîm (pas dans les données) : lettres toujours emphatiques, rā’ selon sa voyelle, lām du nom d’Allah après fatha ou damma
+  let prevV = "h";
+  for (let q = 0; q < C.length; q++){
+    const b = t[C[q][0]], m = t.slice(C[q][0] + 1, C[q][1]), v = vowelOf(m);
+    if (!cc[q] && isLetter(q)){
+      if (HEAVY.includes(b)) cc[q] = "tf";
+      else if (b === "ر"){
+        if (v === "h" || (v !== "k" && prevV === "h")) cc[q] = "tf";
+      } else if (b === "ل" && m.includes("\u0651") && m.includes("\u064E") && t[C[q][0] - 1] === "ل" && t[C[q][1]] === "ه" && prevV === "h") cc[q] = "tf";
+    }
+    // Voyelle de référence pour la lettre suivante (les lettres sans voyelle et les espaces ne la changent pas)
+    if (v === "h" || v === "k") prevV = v;
+    else if (b === "ٱ" || b === "ا" || b === "و" || b === "ى" || b === "ي"){ if (b === "ي" && v === "s" && prevV !== "k") prevV = "k"; }
+  }
+  const out = {C, cc}; TJC.set(key, out); return out;
+}
 export const tjOn = () => prefs.tajwid !== false;
 // Texte arabe d’un verset (ou d’une partie, de from à to) en HTML, colorié selon le tajwid si activé et chargé
 export function arHtml(s, a, from, to){
@@ -48,19 +101,15 @@ export function arHtml(s, a, from, to){
   const txt = full.slice(from, to);
   if (!tjOn() || !TJ) return esc(txt);
   if (!TJG){ TJG = [0, 0]; for (let k = 1; k <= 114; k++) TJG[k + 1] = TJG[k] + Q[k].length; }
-  const A = TJ[TJG[s] + a - 1]; if (!A || !A.length) return esc(txt);
-  const cls = new Array(txt.length).fill(-1);
-  for (let k = 0; k < A.length; k += 3){
-    const st = Math.max(A[k + 1], from), en = Math.min(A[k + 1] + A[k + 2], to);
-    for (let i = st; i < en; i++) cls[i - from] = A[k];
+  const {C, cc} = tjClasses(s, a);
+  let h = "", cur = null, buf = "";
+  const flush = () => { if (buf) h += cur ? '<span class="tj-' + cur + '">' + esc(buf) + '</span>' : esc(buf); buf = ""; };
+  for (let q = 0; q < C.length; q++){
+    const st = Math.max(C[q][0], from), en = Math.min(C[q][1], to); if (st >= en) continue;
+    if (cc[q] !== cur){ flush(); cur = cc[q]; }
+    buf += full.slice(st, en);
   }
-  let h = "", i = 0;
-  while (i < txt.length){
-    let j = i + 1; while (j < txt.length && cls[j] === cls[i]) j++;
-    const part = esc(txt.slice(i, j));
-    h += cls[i] < 0 ? part : '<span class="tj-' + TJ_CLS[cls[i]] + '">' + part + '</span>';
-    i = j;
-  }
+  flush();
   return h;
 }
 // Basmala en tête de sourate : [html de la basmala, début du reste du verset] (ou null)
@@ -74,7 +123,7 @@ export function basmSplit(s, a){
 export function tjBar(){
   const on = tjOn();
   return '<div class="tjbar"><button class="tjtog' + (on ? ' on' : '') + '" id="tjTog" aria-pressed="' + on + '"><span class="tjdot" aria-hidden="true"></span>Tajwid en couleurs</button>'
-    + (on ? '<details class="tjleg"><summary>Légende</summary><ul>' + TJ_LEG.map(([c, l]) => '<li><span class="tjsw tj-' + c + '">●</span>' + esc(l) + '</li>').join("") + '</ul><p class="tjsrc">Règles : projet quran-tajweed (cpfair, CC BY 4.0) d’après les mushafs tajwid Dar al-Maarifah.</p></details>' : '')
+    + (on ? '<details class="tjleg"><summary>Légende</summary><ul>' + TJ_LEG.map(([c, l]) => '<li><span class="tjsw tj-' + c + '">●</span>' + esc(l) + '</li>').join("") + '</ul><p class="tjsrc">Règles : projet quran-tajweed (cpfair, CC BY 4.0). Couleurs alignées sur le mushaf tajwid ; lettres emphatiques calculées par l’appli.</p></details>' : '')
     + '</div>';
 }
 export function bindTjBar(rerender){
