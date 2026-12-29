@@ -1,9 +1,9 @@
-const CACHE = 'wirdi-v56';
+const CACHE = 'wirdi-v59';
 // Textes du Coran, traduction et translittération : cache à part, conservé quand CACHE change de version
 const DATA = 'wirdi-data';
 // Pages du mushaf (images) : cache à part aussi, rempli page par page ou par le bouton « Télécharger »
 const MUSHAF = 'wirdi-mushaf';
-const DATA_FILES = ['/quran-uthmani.txt', '/fr.hamidullah.txt', '/en.transliteration.txt'];
+const DATA_FILES = ['/quran-uthmani.txt', '/fr.hamidullah.txt', '/en.transliteration.txt', '/tajwid.json'];
 const ASSETS = ['./', './index.html', './styles.css', './js/app.js', './js/base.js', './js/donnees.js', './js/citadelle.js', './js/audio.js', './js/coran.js', './js/apprendre.js', './js/coran-pages.js', './js/priere.js', './adhkar.json', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-32.png', './maskable-512.png', './citadelle.json'];
 
 self.addEventListener('install', e => {
