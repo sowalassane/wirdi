@@ -986,3 +986,8 @@ header{view-transition-name:entete}
 .sky-arc::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-2px;border-bottom:1.5px solid rgb(255 255 255/.35)}
 .orb{right:calc(16px + 36% * (1 - var(--x)) - var(--r));bottom:calc(54px + 56px * sin(var(--x) * 180deg) - var(--r))}
 
+/* Mushaf tajwid : pages en couleurs (mushaf-tj/) */
+.mtools .btn.on{border-color:var(--gold);color:var(--ink);background:var(--virtue-bg)}
+.mpage.tj img,.mpage.tj .qmsg{aspect-ratio:var(--ar)}
+:root[data-theme="dark"] .mpage.tj img{filter:invert(.93) hue-rotate(180deg) saturate(1.3)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mpage.tj img{filter:invert(.93) hue-rotate(180deg) saturate(1.3)}}

@@ -1,4 +1,4 @@
-const CACHE = 'wirdi-v61';
+const CACHE = 'wirdi-v62';
 // Textes du Coran, traduction et translittération : cache à part, conservé quand CACHE change de version
 const DATA = 'wirdi-data';
 // Pages du mushaf (images) : cache à part aussi, rempli page par page ou par le bouton « Télécharger »
@@ -32,7 +32,7 @@ self.addEventListener('fetch', e => {
       e.respondWith(Promise.resolve(e.preloadResponse).then(pre => pre || fetch(req, {cache: 'no-cache'})).then(r => { if (r.ok){ const c = r.clone(); caches.open(CACHE).then(ca => ca.put('./index.html', c)); } return r; }).catch(() => caches.match('./index.html')));
       return;
     }
-    if (/\/mushaf\/\d{3}\.png$/.test(url.pathname)) {
+    if (/\/mushaf(-tj)?\/\d{3}\.png$/.test(url.pathname)) {
       e.respondWith(caches.open(MUSHAF).then(c => c.match(req, {ignoreSearch: true}).then(hit => hit || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
       return;
     }
