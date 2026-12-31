@@ -96,7 +96,14 @@ export function renderPage(){
 
 // ---------- Mushaf : pages imprimées de Médine (images dans /mushaf, cache 'wirdi-mushaf') ----------
 export const MP = 604, MCACHE = "wirdi-mushaf";
-export const mImg = p => "mushaf/" + String(p).padStart(3, "0") + ".png";
+// Deux jeux de pages : noir (mushaf/) et tajwid en couleurs (mushaf-tj/, polices QPC V4 tajwid du Complexe du Roi Fahd)
+export const mTj = () => !!prefs.mtj;
+export const mDir = () => mTj() ? "mushaf-tj/" : "mushaf/";
+export const mImg = p => mDir() + String(p).padStart(3, "0") + ".png";
+// Hauteur (px) de chaque page tajwid, recadrée au plus près du texte ; largeur 1040
+export const MTJ_H = "950,992,1635,1642,1649,1657,1633,1623,1635,1648,1643,1641,1641,1646,1642,1633,1645,1633,1637,1631,1640,1638,1643,1639,1639,1656,1661,1640,1636,1636,1651,1645,1642,1652,1649,1648,1659,1641,1630,1646,1642,1657,1646,1651,1637,1646,1640,1639,1651,1747,1640,1641,1644,1637,1639,1627,1642,1647,1638,1633,1647,1638,1639,1653,1647,1641,1630,1639,1640,1636,1640,1651,1638,1644,1648,1644,1745,1640,1647,1633,1641,1643,1654,1633,1640,1638,1644,1643,1638,1634,1654,1644,1642,1644,1642,1640,1643,1644,1636,1643,1636,1657,1640,1640,1649,1792,1647,1634,1655,1641,1639,1645,1641,1660,1649,1630,1639,1635,1649,1647,1646,1646,1645,1637,1644,1647,1644,1742,1645,1646,1649,1640,1649,1651,1642,1636,1637,1643,1645,1634,1663,1651,1638,1645,1638,1646,1656,1648,1640,1648,1744,1641,1640,1631,1645,1641,1636,1649,1639,1640,1640,1639,1641,1647,1637,1653,1635,1633,1642,1636,1665,1653,1639,1639,1645,1640,1747,1644,1632,1644,1637,1637,1642,1650,1642,1643,1703,1635,1637,1649,1657,1653,1644,1650,1651,1634,1634,1638,1632,1653,1650,1640,1644,1636,1636,1642,1641,1745,1637,1646,1649,1648,1657,1658,1647,1640,1636,1638,1647,1642,1803,1642,1663,1646,1653,1650,1638,1654,1637,1651,1642,1637,1643,1644,1799,1643,1638,1646,1650,1635,1643,1642,1643,1634,1657,1633,1639,1647,1760,1640,1642,1657,1643,1643,1795,1644,1641,1638,1650,1652,1637,1742,1640,1641,1640,1636,1800,1647,1643,1648,1643,1648,1638,1652,1632,1635,1637,1640,1638,1638,1647,1742,1653,1636,1637,1639,1640,1645,1639,1637,1643,1636,1797,1665,1639,1637,1637,1649,1652,1636,1631,1643,1635,1653,1746,1642,1648,1629,1635,1632,1637,1801,1640,1647,1654,1639,1644,1653,1638,1653,1643,1742,1648,1643,1642,1643,1638,1641,1632,1639,1645,1748,1648,1643,1643,1637,1642,1636,1640,1638,1639,1758,1641,1639,1658,1635,1637,1645,1635,1742,1642,1633,1638,1652,1640,1641,1648,1634,1793,1638,1641,1644,1640,1642,1646,1637,1750,1640,1637,1646,1630,1635,1642,1635,1642,1645,1745,1667,1647,1640,1634,1653,1645,1642,1779,1629,1641,1634,1642,1636,1636,1638,1640,1648,1646,1789,1636,1644,1650,1652,1640,1654,1644,1799,1646,1637,1655,1638,1641,1642,1753,1643,1644,1636,1754,1642,1636,1745,1633,1646,1642,1635,1643,1643,1650,1636,1641,1753,1656,1663,1639,1640,1649,1782,1647,1628,1638,1649,1639,1789,1640,1639,1639,1643,1647,1755,1637,1638,1626,1642,1636,1638,1749,1647,1652,1644,1643,1795,1639,1647,1646,1636,1640,1633,1644,1630,1781,1649,1643,1651,1634,1642,1641,1644,1634,1643,1742,1651,1644,1642,1637,1638,1751,1655,1638,1648,1650,1642,1790,1641,1642,1640,1647,1631,1642,1744,1658,1631,1749,1653,1654,1779,1636,1652,1639,1655,1745,1637,1659,1636,1753,1637,1646,1642,1794,1648,1636,1756,1652,1794,1635,1653,1803,1641,1663,1747,1635,1796,1632,1653,1792,1647,1634,1793,1645,1658,1791,1640,1639,1647,1643,1748,1635,1643,1785,1656,1638,1643,1745,1661,1797,1628,1745,1793,1636,1745,1650,1747,1643,1742,1638,1756,1639,1791,1641,1809,1639,1804,1632,1790,1647,1750,1647,1747,1785,1640,1792,1782,1636,1795,1665,1754,1790,1647,1745,1790,1894,1638,1796,1808,1890,1800,1786,1792,1936,1935,1938,1938,1938,1933,2055,2041,2059,2041".split(",").map(Number);
+export const mSize = () => mTj() ? "≈ 95 Mo" : "≈ 57 Mo";
+export const mRe = () => mTj() ? /\/mushaf-tj\/\d{3}\.png$/ : /\/mushaf\/\d{3}\.png$/;
 export const md = {busy: false, stop: false, done: 0};
 // Animation du changement de page : latérale (glissé gauche/droite, boutons) ou verticale (glissé haut/bas)
 export function slideCls(){ const v = qv.vert; qv.vert = false; return qv.dir > 0 ? (v ? ' slide-up' : ' slide-next') : qv.dir < 0 ? (v ? ' slide-down' : ' slide-prev') : ''; }
@@ -105,12 +112,12 @@ export const mPre = new Map();
 export function mPreload(p){
   const want = [p + 1, p + 2, p + 3, p - 1, p - 2].filter(n => n >= 1 && n <= MP);
   want.forEach(n => {
-    if (mPre.has(n)) return;
+    if (mPre.has(n) && mPre.get(n).src.includes(mDir())) return;
     const im = new Image(); im.decoding = "async"; im.src = mImg(n);
     if (im.decode) im.decode().catch(() => {});
     mPre.set(n, im);
   });
-  for (const n of mPre.keys()) if (n !== p && !want.includes(n)) mPre.delete(n);
+  for (const [n, im] of mPre) if ((n !== p && !want.includes(n)) || !im.src.includes(mDir())) mPre.delete(n);
 }
 export function openMushaf(p){
   const np = Math.max(1, Math.min(MP, p || 1));
@@ -124,17 +131,18 @@ export function renderMushaf(){
   const p = qv.p, R = pageRange(p), s0 = R[0][0], mark = qMark();
   const marked = mark && mark.p === p;
   let h = modeBar() + '<div class="qread' + slideCls() + '">';
-  h += '<div class="mtools"><button class="btn ghost" id="mMark">' + (marked ? '🔖 Page marquée' : '🔖 Marquer') + '</button><button class="btn ghost" id="mTj" title="Voir cette page en texte avec les règles de tajwid en couleurs">🎨 Tajwid</button><button class="btn" id="mSig">📑 Signets</button></div>';
+  h += '<div class="mtools"><button class="btn ghost" id="mMark">' + (marked ? '🔖 Page marquée' : '🔖 Marquer') + '</button><button class="btn ghost' + (mTj() ? ' on' : '') + '" id="mTj" aria-pressed="' + mTj() + '" title="Pages du mushaf avec les règles de tajwid en couleurs">🎨 Tajwid</button><button class="btn" id="mSig">📑 Signets</button></div>';
   h += '<div class="mhead"><span lang="ar">سُورَةُ ' + SURA_AR[s0 - 1] + '</span><span lang="ar">الجزء ' + an(juzOf(s0, R[0][1])) + '</span></div>';
-  h += '<figure class="mpage"><img id="mImg" src="' + mImg(p) + '" alt="Page ' + p + ' du Coran" width="1024" height="1656"><p class="qmsg" id="mErr" hidden>Cette page n’est pas encore enregistrée sur l’appareil.<br>Connectez-vous, ou téléchargez le mushaf depuis <b>📑 Signets</b>.</p><figcaption class="mnum"><span class="pg-num">' + an(p) + '</span><small>Page ' + p + ' / ' + MP + '</small></figcaption></figure>';
-  h += '<p class="qcredit">Mushaf de Médine (Hafs), pages du Complexe du Roi Fahd · images quran.com<br>Glissez vers la droite (ou vers le haut en bas de page) pour la page suivante, vers la gauche (ou vers le bas en haut de page) pour revenir.</p></div>';
+  const W = 1040, H = MTJ_H[p - 1] || 1650;
+  h += '<figure class="mpage' + (mTj() ? ' tj' : '') + '"' + (mTj() ? ' style="--ar:' + W + '/' + H + '"' : '') + '><img id="mImg" src="' + mImg(p) + '" alt="Page ' + p + ' du Coran' + (mTj() ? ' (tajwid en couleurs)' : '') + '" width="' + (mTj() ? W : 1024) + '" height="' + (mTj() ? H : 1656) + '"><p class="qmsg" id="mErr" hidden>Cette page n’est pas encore enregistrée sur l’appareil.<br>Connectez-vous, ou téléchargez le mushaf depuis <b>📑 Signets</b>.</p><figcaption class="mnum"><span class="pg-num">' + an(p) + '</span><small>Page ' + p + ' / ' + MP + '</small></figcaption></figure>';
+  h += '<p class="qcredit">' + (mTj() ? 'Mushaf de Médine (Hafs) en tajwid, polices QPC V4 du Complexe du Roi Fahd (via la Quranic Universal Library) · pages SakinaDevGroup' : 'Mushaf de Médine (Hafs), pages du Complexe du Roi Fahd · images quran.com') + '<br>Glissez vers la droite (ou vers le haut en bas de page) pour la page suivante, vers la gauche (ou vers le bas en haut de page) pour revenir.</p></div>';
   main.innerHTML = h;
   bindModeBar();
   const img = $("mImg");
   img.onerror = () => { img.hidden = true; $("mErr").hidden = false; };
   $("mSig").onclick = openSignets;
-  // Tajwid : les pages imprimées sont des images ; on ouvre la même page en texte colorié
-  $("mTj").onclick = () => { prefs.qmode = "page"; prefs.tajwid = true; savePrefs(); openPage(p); };
+  // Tajwid : bascule entre les pages noires et les pages en couleurs, sans quitter le Mushaf
+  $("mTj").onclick = () => { prefs.mtj = !mTj(); savePrefs(); qv.dir = 0; render(); if (mTj()) qToast("🎨 Pages du mushaf en couleurs tajwid"); };
   $("mMark").onclick = () => {
     store.set("wirdi-quran-mark", {s: R[0][0], a: R[0][1], p});
     $("mMark").textContent = "🔖 Page marquée";
@@ -170,7 +178,7 @@ export function closeSignets(){ const o = $("sigOv"); if (o) o.remove(); }
 // Téléchargement de toutes les pages pour la lecture hors connexion
 export function dlCount(){
   if (!("caches" in window)) return Promise.resolve(-1);
-  return caches.open(MCACHE).then(c => c.keys()).then(k => k.filter(r => /\/mushaf\/\d{3}\.png$/.test(r.url)).length).catch(() => -1);
+  return caches.open(MCACHE).then(c => c.keys()).then(k => { const re = mRe(); return k.filter(r => re.test(r.url)).length; }).catch(() => -1);
 }
 export function dlUI(){
   const box = $("sigDl"); if (!box) return;
@@ -182,8 +190,9 @@ export function dlUI(){
   dlCount().then(n => {
     if (!$("sigDl") || md.busy) return;
     if (n < 0){ box.innerHTML = '<p>Le téléchargement hors connexion n’est pas disponible sur ce navigateur.</p>'; return; }
-    if (n >= MP){ box.innerHTML = '<p>✓ Mushaf complet enregistré : lecture possible sans connexion.</p><button class="btn ghost" id="dlDel">Supprimer (libère ≈ 57 Mo)</button>'; $("dlDel").onclick = () => { if (confirm("Supprimer les pages du mushaf de cet appareil ?")) caches.delete(MCACHE).then(dlUI); }; return; }
-    box.innerHTML = '<p>' + (n ? n + ' pages sur ' + MP + ' déjà enregistrées. ' : '') + 'Téléchargez le mushaf pour le lire sans connexion.</p><button class="btn" id="dlGo">⬇ Télécharger le mushaf (≈ 57 Mo)</button>';
+    const nom = mTj() ? "mushaf tajwid" : "mushaf";
+    if (n >= MP){ box.innerHTML = '<p>✓ Le ' + nom + ' complet est enregistré : lecture possible sans connexion.</p><button class="btn ghost" id="dlDel">Supprimer (libère ' + mSize() + ')</button>'; $("dlDel").onclick = () => { if (confirm("Supprimer les pages du " + nom + " de cet appareil ?")){ const re = mRe(); caches.open(MCACHE).then(c => c.keys().then(k => Promise.all(k.filter(r => re.test(r.url)).map(r => c.delete(r))))).then(dlUI); } }; return; }
+    box.innerHTML = '<p>' + (n ? n + ' pages sur ' + MP + ' déjà enregistrées. ' : '') + 'Téléchargez le ' + nom + ' pour le lire sans connexion.</p><button class="btn" id="dlGo">⬇ Télécharger le ' + nom + ' (' + mSize() + ')</button>';
     $("dlGo").onclick = dlAll;
   });
 }
@@ -206,7 +215,7 @@ export function dlAll(){
     md.busy = false;
     if (md.stop) qToast("Téléchargement interrompu (" + md.done + " pages enregistrées)");
     else if (fails) qToast("Certaines pages n’ont pas pu être téléchargées. Réessayez avec une meilleure connexion.");
-    else qToast("✓ Mushaf téléchargé : lecture hors connexion possible");
+    else qToast("✓ " + (mTj() ? "Mushaf tajwid" : "Mushaf") + " téléchargé : lecture hors connexion possible");
     dlUI();
   });
 }

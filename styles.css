@@ -869,16 +869,15 @@ header{view-transition-name:entete}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
 @media (prefers-reduced-motion: reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
-/* Tajwid en couleurs (code couleur des mushafs tajwid de Dar al-Maarifah) */
-:root{--tj-m6:#9B0000;--tj-mut:#D7192B;--tj-mun:#E0600B;--tj-m2:#A87000;--tj-gh:#11821C;--tj-qq:#0A7FC0;--tj-hw:#9A9A90}
-:root[data-theme="dark"]{--tj-m6:#FF5C5C;--tj-mut:#FF8A80;--tj-mun:#FFA552;--tj-m2:#E2B54A;--tj-gh:#5BD46B;--tj-qq:#4FC3F7;--tj-hw:#7A8782}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tj-m6:#FF5C5C;--tj-mut:#FF8A80;--tj-mun:#FFA552;--tj-m2:#E2B54A;--tj-gh:#5BD46B;--tj-qq:#4FC3F7;--tj-hw:#7A8782}}
-.tj-m6{color:var(--tj-m6)}.tj-mut{color:var(--tj-mut)}.tj-mun,.tj-m246{color:var(--tj-mun)}.tj-m2{color:var(--tj-m2)}
-.tj-gh,.tj-ikh,.tj-iks,.tj-iqb,.tj-idg,.tj-ids{color:var(--tj-gh)}.tj-qq{color:var(--tj-qq)}
-.tj-hw,.tj-ls,.tj-sl,.tj-idn,.tj-idj,.tj-idq{color:var(--tj-hw)}
+/* Tajwid en couleurs : mêmes teintes que les pages du mushaf tajwid (polices QPC V4) */
+:root{--tj-m6:#B50000;--tj-m45:#F40000;--tj-m246:#FF7B00;--tj-m2:#B88C00;--tj-gh:#09A000;--tj-qq:#1E9BEF;--tj-tf:#3F48E6;--tj-sl:#9A9C9C;--tj-hw:#A9AEAE}
+:root[data-theme="dark"]{--tj-m6:#FF5C5C;--tj-m45:#FF7A7A;--tj-m246:#FFA552;--tj-m2:#E2B54A;--tj-gh:#4CD45A;--tj-qq:#5CC2FF;--tj-tf:#9097FF;--tj-sl:#7A8782;--tj-hw:#6E7A76}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tj-m6:#FF5C5C;--tj-m45:#FF7A7A;--tj-m246:#FFA552;--tj-m2:#E2B54A;--tj-gh:#4CD45A;--tj-qq:#5CC2FF;--tj-tf:#9097FF;--tj-sl:#7A8782;--tj-hw:#6E7A76}}
+.tj-m6{color:var(--tj-m6)}.tj-m45{color:var(--tj-m45)}.tj-m246{color:var(--tj-m246)}.tj-m2{color:var(--tj-m2)}
+.tj-gh{color:var(--tj-gh)}.tj-qq{color:var(--tj-qq)}.tj-tf{color:var(--tj-tf)}.tj-sl{color:var(--tj-sl)}.tj-hw{color:var(--tj-hw)}
 .tjbar{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 10px;margin:-4px 0 10px}
 .tjtog{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted);background:var(--card)}
-.tjtog .tjdot{width:12px;height:12px;border-radius:50%;background:conic-gradient(var(--tj-mut) 0 25%,var(--tj-gh) 0 50%,var(--tj-qq) 0 75%,var(--tj-m2) 0);opacity:.35}
+.tjtog .tjdot{width:12px;height:12px;border-radius:50%;background:conic-gradient(var(--tj-m45) 0 25%,var(--tj-gh) 0 50%,var(--tj-qq) 0 75%,var(--tj-m2) 0);opacity:.35}
 .tjtog.on{color:var(--ink);border-color:var(--gold)}.tjtog.on .tjdot{opacity:1}
 .tjleg{font-size:13px;color:var(--muted);flex:1;min-width:0}
 .tjleg summary{cursor:pointer;padding:6px 2px;font-weight:600;list-style-position:inside}
@@ -988,3 +987,8 @@ header{view-transition-name:entete}
 .sky-arc::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-2px;border-bottom:1.5px solid rgb(255 255 255/.35)}
 .orb{right:calc(16px + 36% * (1 - var(--x)) - var(--r));bottom:calc(54px + 56px * sin(var(--x) * 180deg) - var(--r))}
 
+/* Mushaf tajwid : pages en couleurs (mushaf-tj/) */
+.mtools .btn.on{border-color:var(--gold);color:var(--ink);background:var(--virtue-bg)}
+.mpage.tj img,.mpage.tj .qmsg{aspect-ratio:var(--ar)}
+:root[data-theme="dark"] .mpage.tj img{filter:invert(.93) hue-rotate(180deg) saturate(1.3)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mpage.tj img{filter:invert(.93) hue-rotate(180deg) saturate(1.3)}}
