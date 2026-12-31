@@ -1,4 +1,4 @@
-const CACHE = 'wirdi-v63';
+const CACHE = 'wirdi-v64';
 // Textes du Coran, traduction et translittération : cache à part, conservé quand CACHE change de version
 const DATA = 'wirdi-data';
 // Pages du mushaf (images) : cache à part aussi, rempli page par page ou par le bouton « Télécharger »
